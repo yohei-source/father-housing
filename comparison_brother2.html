@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>父 転居先候補【第2弾】— 施設比較表</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #222;
+    background: #f0f2f5;
+    padding: 12px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 18px; margin-bottom: 4px; }
+  h2 {
+    font-size: 16px;
+    margin: 28px 0 12px;
+    border-left: 4px solid #2563eb;
+    padding-left: 8px;
+  }
+  .date { font-size: 13px; color: #555; margin-bottom: 14px; }
+  .back-link { display: inline-block; font-size: 13px; color: #2563eb; text-decoration: none; margin-bottom: 12px; }
+  .back-link:active { color: #1d4ed8; }
+
+  .info-box {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .rank-a .rank-badge { background: #2563eb; }
+  .rank-b .rank-badge { background: #64748b; }
+  .rank-a .card-header { background: #eef4ff; border-bottom: 1px solid #d4e0f7; }
+  .rank-b .card-header { background: #f1f5f9; border-bottom: 1px solid #e0e4ea; }
+  .card-title {
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+  .card-title small {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    color: #666;
+    margin-top: 2px;
+  }
+  .card-body { padding: 12px 16px; }
+  .card-row {
+    display: flex;
+    padding: 6px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+  }
+  .card-row:last-child { border-bottom: none; }
+  .card-label {
+    width: 90px;
+    min-width: 90px;
+    color: #666;
+    font-size: 12px;
+    padding-top: 1px;
+  }
+  .card-value {
+    flex: 1;
+    font-weight: 500;
+  }
+  .card-value small {
+    font-weight: normal;
+    color: #888;
+    font-size: 11px;
+  }
+  .price-highlight {
+    font-size: 18px;
+    font-weight: bold;
+    color: #2563eb;
+  }
+  .rank-b .price-highlight { color: #475569; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: bold; margin-left: 4px; vertical-align: middle; }
+  .tag-spa { background: #fef3c7; color: #92400e; }
+  .tag-medical { background: #dcfce7; color: #166534; }
+  .tag-cheap { background: #dbeafe; color: #1e40af; }
+  .tag-wide { background: #f3e8ff; color: #6b21a8; }
+  .tag-warn { background: #fee2e2; color: #991b1b; }
+  .tag-shotengai { background: #fff7ed; color: #9a3412; }
+
+  details { margin-top: 4px; }
+  details summary {
+    font-size: 12px;
+    color: #2563eb;
+    cursor: pointer;
+    padding: 4px 0;
+    user-select: none;
+  }
+  .cost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    font-size: 12px;
+    padding: 6px 0;
+    color: #444;
+  }
+  .cost-grid dt { color: #888; }
+  .cost-grid dd { text-align: right; font-weight: 500; }
+  .tel-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .tel-link:active { color: #1d4ed8; }
+
+  .env-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  .env-card-name {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #2563eb;
+  }
+  .rank-b-env .env-card-name { border-bottom-color: #64748b; }
+  .env-row {
+    display: flex;
+    padding: 3px 0;
+    gap: 8px;
+  }
+  .env-label {
+    min-width: 80px;
+    color: #888;
+    font-size: 12px;
+  }
+  .env-value { flex: 1; }
+
+  .actions {
+    background: #fffbe6;
+    border: 1px solid #e5c800;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .actions ol { margin-left: 20px; }
+  .actions li { margin: 5px 0; font-size: 14px; }
+
+  .sources {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: #888;
+  }
+  .sources h3 { font-size: 14px; color: #333; margin-bottom: 8px; }
+  .sources h4 { font-size: 12px; color: #555; margin: 8px 0 4px; }
+  .sources ul { margin-left: 16px; }
+  .sources li { margin: 2px 0; }
+  .sources a { color: #2563eb; }
+  .footer-date { margin-top: 12px; text-align: center; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&larr; トップに戻る</a>
+<h1>父 転居先候補【第2弾】</h1>
+<p class="date">2026年3月16日作成 — 範囲を広げて追加調査</p>
+
+<div class="info-box">
+  <p>第1弾の7施設で決まらなかった場合の追加候補です。条件を少し柔軟にし、エリアも板橋区・杉並区・豊島区・西東京市・和光市まで広げました。</p>
+  <dl>
+    <dt>対象者</dt><dd>父（77歳・要支援2・軽度認知症）</dd>
+    <dt>予算</dt><dd>月額20〜25万円（内容次第で28万円まで検討可）</dd>
+    <dt>希望</dt><dd>食事付き・外出自由・25㎡以上</dd>
+  </dl>
+</div>
+
+<!-- ===== A評価 ===== -->
+<h2>A評価（6施設）</h2>
+
+<!-- そんぽの家S 板橋仲宿 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S 板橋仲宿<small>サ高住<span class="tag tag-shotengai">商店街目の前</span></small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約24.8万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">板橋区仲宿50-1</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">都営三田線 板橋区役所前駅 徒歩10分<br><small>板橋本町駅も徒歩10分</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.17〜25.39㎡（全54戸）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝・昼・夕 3食<br><small>1食単位で注文可、刻み食・ミキサー食対応</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">対応可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">看取り</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0359443481" class="tel-link">03-5944-3481</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">公式</div>
+      <div class="card-value"><a href="https://www.sompocare.com/service/home/satsuki/H000373" target="_blank" style="color:#2563eb;">sompocare.com</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">仲宿商店街（約130店舗）が目の前。ライフ徒歩3分。鰻の成瀬板橋仲宿店あり。石神井川沿いの桜並木で散歩</div>
+    </div>
+  </div>
+</div>
+
+<!-- そんぽの家S 井荻 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S 井荻<small>サ高住<span class="tag tag-medical">施設内に内科・耳鼻科</span></small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約26.5万円</span><br><small>（食費約5.6万円含む）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">杉並区井草3-17-13</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">西武新宿線 井荻駅 徒歩4分<br><small>新宿まで約20〜25分</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.02〜25.17㎡（全32戸）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝・昼・夕 3食<br><small>1食単位で注文可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">対応可（症状による）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:01209979560" class="tel-link">0120-997-956</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">公式</div>
+      <div class="card-value"><a href="https://www.sompocare.com/service/home/satsuki/H000342" target="_blank" style="color:#2563eb;">sompocare.com</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">施設1Fに内科、2Fに耳鼻科が入居。はま寿司が徒歩圏、鰻の成瀬が徒歩3分。スーパー4店が駅前に密集（ピーコック・サミット・まいばすけっと×2）。井草湯（炭酸泉・サウナ）が徒歩6分</div>
+    </div>
+  </div>
+</div>
+
+<!-- グランドマスト椎名町 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">グランドマスト椎名町<small>サ高住（積水ハウス）<span class="tag tag-wide">33〜41㎡</span><span class="tag tag-warn">認知症不可</span></small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約25.5〜28.8万円</span><br><small>（食費別途: 朝648円/夕1,100円）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">豊島区南長崎1-25-26</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">西武池袋線 椎名町駅 徒歩1分<br><small>池袋まで1駅3分</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">33〜40.90㎡（全35戸・全室南向き1LDK）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">20.3〜39万円（敷金+鍵交換+仲介）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝・夕（選択制、日曜定休）<br><small>全室キッチン付きで自炊も可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value"><span style="color:#c0392b; font-weight:bold;">原則不可</span><br><small>軽度なら個別相談</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:003763028314" class="tel-link">0037-630-28314</a><small>（無料）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">公式</div>
+      <div class="card-value"><a href="https://www.grandmast.jp/shiinamachi/" target="_blank" style="color:#2563eb;">grandmast.jp</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">駅徒歩1分・池袋3分の好立地。12階建RC造。2階にクリニック、1階にコンビニ併設。妙法湯（モダン銭湯）が徒歩3分。椎名町サンロード商店街。トキワ荘マンガミュージアム近く</div>
+    </div>
+  </div>
+</div>
+
+<!-- リーシェガーデン和光/南館 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">リーシェガーデン和光/南館<small>サ高住<span class="tag tag-wide">49〜56㎡</span></small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約17.9〜21.4万円</span><br><small>（食費別途: 昼・夕提供、バイキング）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">埼玉県和光市丸山台2-11-25</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">東武東上線/有楽町線/副都心線 和光市駅 徒歩10分<br><small>池袋15分・渋谷29分（副都心線直通）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">A: 56.23㎡ / B: 49.01㎡（全71戸・1LDK）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">
+        <details>
+          <summary>敷金 27.2万〜33.6万円</summary>
+          <dl class="cost-grid">
+            <dt>A(56㎡) 家賃</dt><dd>15.6万円</dd>
+            <dt>管理費</dt><dd>2.7万円</dd>
+            <dt>B(49㎡) 家賃</dt><dd>13.6万円</dd>
+            <dt>管理費</dt><dd>2.7万円</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">昼・夕（バイキング形式）<br><small>刻み食・とろみ食・ミキサー食対応可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可（症状による）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護</div>
+      <div class="card-value"><strong>自立〜要介護5まで対応</strong></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120652165" class="tel-link">0120-652-165</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">公式</div>
+      <div class="card-value"><a href="https://www.ej-welfare.jp/facility/374/" target="_blank" style="color:#2563eb;">ej-welfare.jp</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">調査中最大の居室（49〜56㎡）。ドラッグストア併設。和光樹林公園（5,000本の樹木）が散歩に最適。極楽湯和光店（天然温泉）・おふろの王様和光店あり。イトーヨーカドー和光店が駅前</div>
+    </div>
+  </div>
+</div>
+
+<!-- グリーンヒルズときわ台 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">グリーンヒルズときわ台<small>サ高住<span class="tag tag-spa">さやの湯処 徒歩圏</span></small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約9〜11万円+食費</span><br><small>食費の詳細は要問い合わせ</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">板橋区前野町2-8-1</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">東武東上線 ときわ台駅 徒歩10分<br><small>池袋まで約9分</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25㎡以上（全40戸）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">提供あり（詳細は要問い合わせ）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">対応可（症状による）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0367638656" class="tel-link">03-6763-8656</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">前野原温泉「さやの湯処」（天然温泉・源泉かけ流し）が徒歩10〜15分。ときわ台商店街。月額が非常に安い可能性あり（要詳細確認）。ときわ台プロムナードで散歩。慈誠会前野病院が近い</div>
+    </div>
+  </div>
+</div>
+
+<!-- そんぽの家S 東伏見 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S 東伏見<small>サ高住<span class="tag tag-cheap">食費込20万〜</span></small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約19.5〜24.7万円</span><br><small>（食費約5.2万円含む）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">西東京市東伏見4-4-25</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">西武新宿線 東伏見駅 徒歩8分<br><small>新宿まで約32分</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.17〜27.36㎡（全60戸）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝・昼・夕 3食<br><small>1食単位で注文可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">対応可（症状による）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0424506601" class="tel-link">042-450-6601</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">公式</div>
+      <div class="card-value"><a href="https://www.sompocare.com/service/home/satsuki/H000304" target="_blank" style="color:#2563eb;">sompocare.com</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">食費込みで20万円台前半と安い。OKストア徒歩5分。都立東伏見公園・武蔵関公園（ボート池あり）で自然豊か。石神井川沿いの遊歩道でつながる散歩コース</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== B評価 ===== -->
+<h2>B評価（2施設）</h2>
+
+<!-- 小茂根さつきハイム -->
+<div class="card rank-b">
+  <div class="card-header">
+    <span class="rank-badge">B</span>
+    <div class="card-title">小茂根さつきハイム<small>サ高住<span class="tag tag-cheap">格安</span></small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約9.4〜15万円+食費</span><br><small>食費の詳細は要問い合わせ</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">板橋区小茂根2-2-3</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">有楽町線/副都心線 小竹向原駅 徒歩12分<br><small>池袋6分・渋谷23分（直通）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.11〜27.03㎡（全19戸）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">13.8〜16万円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">提供あり（詳細は要問い合わせ）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0359264711" class="tel-link">03-5926-4711</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">公式</div>
+      <div class="card-value"><a href="https://komonekaigo.net/" target="_blank" style="color:#2563eb;">komonekaigo.net</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">格安で25㎡以上。オーケー小茂根店が徒歩4分。城北中央公園（都立）が散歩に最適。デイサービス併設。コーシャハイム向原（第1弾）と同じ小竹向原エリア</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">注意点</div>
+      <div class="card-value" style="color:#c0392b;">全19戸と小規模。運営は有限会社城北メディコン（小規模事業者）。費用・食事の詳細は要問い合わせ</div>
+    </div>
+  </div>
+</div>
+
+<!-- ディーフェスタ西台 -->
+<div class="card rank-b">
+  <div class="card-header">
+    <span class="rank-badge">B</span>
+    <div class="card-title">ディーフェスタ西台<small>サ高住（2021年築）</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約14万円+食費</span><br><small>食費: 朝550円/昼810円/夕980円（選択制）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">板橋区西台2-24-15</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">都営三田線 西台駅 徒歩12分<br><small>大東文化大学BS 徒歩1分</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">18.93〜19.11㎡（全30戸）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">22.2万円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝・昼・夕 選択制</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">看取り</div>
+      <div class="card-value">対応あり</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:05017521339" class="tel-link">050-1752-1339</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">公式</div>
+      <div class="card-value"><a href="https://www.daiwaliving-care.co.jp/d-festa/nishidai/" target="_blank" style="color:#2563eb;">daiwaliving-care.co.jp</a></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">特長</div>
+      <div class="card-value">2021年築で新しい。看取り対応あり。高島平中央総合病院が近い。都立赤塚公園（自然林・遊歩道）で散歩。バスで池袋直通あり</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">注意点</div>
+      <div class="card-value" style="color:#c0392b;">居室18.93㎡と狭い（希望の25㎡以下）</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 周辺環境 ===== -->
+<h2>周辺環境まとめ</h2>
+
+<div class="env-card">
+  <div class="env-card-name">そんぽの家S 板橋仲宿</div>
+  <div class="env-row"><div class="env-label">回転寿司</div><div class="env-value">すしみさき 板橋区役所前（駅前）</div></div>
+  <div class="env-row"><div class="env-label">うなぎ</div><div class="env-value">鰻の成瀬 板橋仲宿店（2024年開店）</div></div>
+  <div class="env-row"><div class="env-label">ファミレス</div><div class="env-value">ガスト板橋仲宿店、バーミヤン仲宿店</div></div>
+  <div class="env-row"><div class="env-label">中華</div><div class="env-value">日高屋 板橋区役所前仲宿店</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">ライフ仲宿店（徒歩3〜5分）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">セブンイレブン×2（徒歩2〜3分）</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">石神井川沿い桜並木、仲宿商店街（130店舗）</div></div>
+  <div class="env-row"><div class="env-label">温泉</div><div class="env-value">さやの湯処（三田線1駅+徒歩8分）</div></div>
+  <div class="env-row"><div class="env-label">医療</div><div class="env-value">仲宿エリアに11件のクリニック</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">そんぽの家S 井荻</div>
+  <div class="env-row"><div class="env-label">回転寿司</div><div class="env-value">はま寿司 杉並井草店（徒歩圏）</div></div>
+  <div class="env-row"><div class="env-label">うなぎ</div><div class="env-value">鰻の成瀬 井荻店（徒歩3分）</div></div>
+  <div class="env-row"><div class="env-label">ファミレス</div><div class="env-value">ジョナサン下井草/サイゼリヤ杉並今川/ガスト下井草</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">ピーコック・サミット・まいばすけっと×2（全て駅徒歩2〜3分）</div></div>
+  <div class="env-row"><div class="env-label">銭湯</div><div class="env-value">井草湯（炭酸泉・サウナ、徒歩6分）</div></div>
+  <div class="env-row"><div class="env-label">医療</div><div class="env-value">施設1F内科、2F耳鼻科、隣に井草内科クリニック</div></div>
+  <div class="env-row"><div class="env-label">商店街</div><div class="env-value">西武井荻商店街（ポンテイオギ）</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">グランドマスト椎名町</div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">まいばすけっと椎名町駅前(徒歩1分)、サミット(徒歩2分)</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">1階に併設</div></div>
+  <div class="env-row"><div class="env-label">銭湯</div><div class="env-value">妙法湯（モダン銭湯、徒歩3分）</div></div>
+  <div class="env-row"><div class="env-label">商店街</div><div class="env-value">椎名町サンロード商店街、すずらん通り商店街</div></div>
+  <div class="env-row"><div class="env-label">医療</div><div class="env-value">2階にクリニック併設</div></div>
+  <div class="env-row"><div class="env-label">交通</div><div class="env-value">椎名町駅 徒歩1分 → 池袋3分</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">リーシェガーデン和光/南館</div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">ヤオコー和光丸山台、イトーヨーカドー和光店（駅前）</div></div>
+  <div class="env-row"><div class="env-label">温泉</div><div class="env-value">極楽湯和光店（天然温泉）、おふろの王様和光店</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">和光樹林公園（5,000本の樹木、桜の名所）</div></div>
+  <div class="env-row"><div class="env-label">医療</div><div class="env-value">和光クリニック・和光脳神経外科など複数（駅周辺）</div></div>
+  <div class="env-row"><div class="env-label">ドラッグ</div><div class="env-value">ウエルシア（施設併設）</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">グリーンヒルズときわ台</div>
+  <div class="env-row"><div class="env-label">温泉</div><div class="env-value">前野原温泉 さやの湯処（源泉かけ流し、徒歩10〜15分）</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">イオンスタイル前野町/ライフ前野町/東武ストア前野町</div></div>
+  <div class="env-row"><div class="env-label">商店街</div><div class="env-value">ときわ台銀座商店街</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">ときわ台プロムナード（一周約20分の環状散歩道）</div></div>
+  <div class="env-row"><div class="env-label">医療</div><div class="env-value">慈誠会前野病院（総合）</div></div>
+</div>
+
+<div class="env-card rank-b-env">
+  <div class="env-card-name">そんぽの家S 東伏見</div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">OKストア東伏見店（徒歩5分）、西友関町店（24h）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">ファミマ（施設すぐ近く）、セブン（駅徒歩2分）</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">東伏見公園・武蔵関公園（ボート池）、石神井川遊歩道</div></div>
+  <div class="env-row"><div class="env-label">医療</div><div class="env-value">東伏見駅前内科、耳鼻科、皮膚科（駅前に密集）</div></div>
+</div>
+
+<!-- ===== 推奨アクション ===== -->
+<h2>推奨アクション</h2>
+
+<div class="actions">
+  <ol>
+    <li><strong>最優先で電話</strong> — 板橋仲宿・井荻（SOMPOケア系、認知症対応可）</li>
+    <li><strong>認知症について相談</strong> — グランドマスト椎名町（原則不可だが軽度相談可）</li>
+    <li><strong>費用詳細の確認</strong> — グリーンヒルズときわ台・小茂根さつきハイム（Web上に食費詳細なし）</li>
+    <li><strong>見学</strong> — 2〜3施設に絞って実地確認</li>
+  </ol>
+</div>
+
+<!-- ===== ソース ===== -->
+<div class="sources">
+  <h3>情報ソース</h3>
+  <h4>公式サイト</h4>
+  <ul>
+    <li>そんぽの家S 板橋仲宿: <a href="https://www.sompocare.com/service/home/satsuki/H000373" target="_blank">sompocare.com</a></li>
+    <li>そんぽの家S 井荻: <a href="https://www.sompocare.com/service/home/satsuki/H000342" target="_blank">sompocare.com</a></li>
+    <li>グランドマスト椎名町: <a href="https://www.grandmast.jp/shiinamachi/" target="_blank">grandmast.jp</a></li>
+    <li>リーシェガーデン和光/南館: <a href="https://www.ej-welfare.jp/facility/374/" target="_blank">ej-welfare.jp</a></li>
+    <li>グリーンヒルズときわ台: <a href="https://r-guide.jp/facility/s118334/" target="_blank">ロイヤル介護</a></li>
+    <li>そんぽの家S 東伏見: <a href="https://www.sompocare.com/service/home/satsuki/H000304" target="_blank">sompocare.com</a></li>
+    <li>小茂根さつきハイム: <a href="https://komonekaigo.net/" target="_blank">komonekaigo.net</a></li>
+    <li>ディーフェスタ西台: <a href="https://www.daiwaliving-care.co.jp/d-festa/nishidai/" target="_blank">daiwaliving-care.co.jp</a></li>
+  </ul>
+
+  <h4>温浴施設</h4>
+  <ul>
+    <li>前野原温泉 さやの湯処: <a href="https://www.sayanoyudokoro.co.jp/" target="_blank">sayanoyudokoro.co.jp</a></li>
+    <li>天然温泉 久松湯: <a href="https://www.hisamatsuyu.jp/" target="_blank">hisamatsuyu.jp</a></li>
+    <li>極楽湯 和光店: <a href="https://www.gokurakuyu.ne.jp/tempo/wako/" target="_blank">gokurakuyu.ne.jp</a></li>
+  </ul>
+
+  <p class="footer-date">2026年3月16日作成</p>
+</div>
+
+</body>
+</html>
