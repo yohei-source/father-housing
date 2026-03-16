@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>父 転居先候補 — 連絡先一覧</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  line-height: 1.6;
+  padding: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 16px 0 12px;
+}
+header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 4px;
+}
+header .date {
+  font-size: 13px;
+  color: #888;
+}
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.card-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+  flex: 1;
+  margin-right: 8px;
+}
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-a {
+  background: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #90caf9;
+}
+.badge-b {
+  background: #fff3e0;
+  color: #e65100;
+  border: 1px solid #ffcc80;
+}
+.info-row {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 3px;
+  display: flex;
+}
+.info-row .label {
+  color: #999;
+  min-width: 56px;
+  flex-shrink: 0;
+}
+.info-row .value {
+  flex: 1;
+}
+.memo {
+  font-size: 12.5px;
+  color: #1565c0;
+  background: #e8f0fe;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.tel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2196F3;
+  color: #fff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 8px;
+  min-height: 48px;
+  gap: 6px;
+}
+.tel-btn:active {
+  background: #1976D2;
+}
+.tel-btn .tel-icon {
+  font-size: 18px;
+}
+.tel-btn-sub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #2196F3;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 2px solid #2196F3;
+  padding: 10px 16px;
+  margin-top: 6px;
+  min-height: 48px;
+  gap: 6px;
+}
+.tel-btn-sub:active {
+  background: #e3f2fd;
+}
+.web-link {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  color: #2196F3;
+  text-decoration: none;
+  margin-top: 8px;
+  padding: 6px;
+}
+.web-link:active {
+  color: #1565c0;
+}
+.section-divider {
+  text-align: center;
+  font-size: 12px;
+  color: #aaa;
+  margin: 20px 0 10px;
+  letter-spacing: 2px;
+}
+footer {
+  margin-top: 24px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+footer .note {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+footer .common-tel {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 6px;
+}
+footer .common-tel a {
+  color: #2196F3;
+  text-decoration: none;
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>父 転居先候補 — 連絡先一覧</h1>
+  <div class="date">2026年3月16日</div>
+</header>
+
+<div class="section-divider">— A 評 価 —</div>
+
+<!-- 1. そんぽの家S 江古田 -->
+<div class="card">
+  <div class="card-header">
+    <h2>そんぽの家S 江古田</h2>
+    <span class="badge badge-a">A評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">練馬区旭丘2-5-2</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">江古田駅 徒歩10分</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">25〜28㎡</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約20.2万円</span></div>
+  <a href="tel:0120371865" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-37-1865（入居相談）
+  </a>
+  <a href="tel:0359645880" class="tel-btn-sub">
+    <span class="tel-icon">📞</span> 03-5964-5880（施設直通）
+  </a>
+  <a href="https://www.sompocare.com/service/home/satsuki/H000355" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 コスパ最高、初期費用0円、総合病院徒歩3分</div>
+</div>
+
+<!-- 2. そんぽの家S 平和台 -->
+<div class="card">
+  <div class="card-header">
+    <h2>そんぽの家S 平和台</h2>
+    <span class="badge badge-a">A評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">練馬区平和台4-9-14</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">平和台駅 徒歩4分</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">25〜27㎡</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約23〜24万円</span></div>
+  <a href="tel:0120371865" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-37-1865（入居相談）
+  </a>
+  <a href="https://www.sompocare.com/service/home/satsuki/H000419" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 駅徒歩4分、現住所から最も近い、満室の可能性あり</div>
+</div>
+
+<!-- 3. ココファン大泉学園 -->
+<div class="card">
+  <div class="card-header">
+    <h2>ココファン大泉学園</h2>
+    <span class="badge badge-a">A評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">練馬区大泉学園町5-11-10</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">大泉学園駅 バス9分+徒歩3〜6分</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">27㎡（Bタイプ）</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約25.4万円</span></div>
+  <a href="tel:0120956432" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-956-432（学研ココファン）
+  </a>
+  <a href="tel:0364311860" class="tel-btn-sub">
+    <span class="tel-icon">📞</span> 03-6431-1860
+  </a>
+  <a href="https://www.cocofump.co.jp/facilities/ooizumigakuen/" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 2025年新設、看取り対応可、Bタイプ推奨</div>
+</div>
+
+<!-- 4. そんぽの家S 上石神井 -->
+<div class="card">
+  <div class="card-header">
+    <h2>そんぽの家S 上石神井</h2>
+    <span class="badge badge-a">A評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">練馬区上石神井2-22-27</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">上石神井駅 徒歩5分</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">25㎡</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約21〜24万円</span></div>
+  <a href="tel:0120371865" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-37-1865（入居相談）
+  </a>
+  <a href="https://www.sompocare.com/service/home/satsuki/H000409" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 駅徒歩5分、初期費用0円、石神井公園近い</div>
+</div>
+
+<!-- 5. そんぽの家S 板橋若木 -->
+<div class="card">
+  <div class="card-header">
+    <h2>そんぽの家S 板橋若木</h2>
+    <span class="badge badge-a">A評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">板橋区若木3丁目</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">ときわ台駅 バス8分</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">25〜27㎡</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約20〜21万円</span></div>
+  <a href="tel:0120371865" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-37-1865（入居相談）
+  </a>
+  <a href="https://www.sompocare.com/service/home/satsuki/H000381" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 東上線エリア、広め居室25〜27㎡、初期費用0円</div>
+</div>
+
+<!-- 6. そんぽの家S ときわ台南 -->
+<div class="card">
+  <div class="card-header">
+    <h2>そんぽの家S ときわ台南</h2>
+    <span class="badge badge-a">A評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">板橋区東新町1丁目</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">ときわ台駅 徒歩13分</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">約25㎡</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約22万円</span></div>
+  <a href="tel:0120371865" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-37-1865（入居相談）
+  </a>
+  <a href="https://www.sompocare.com/service/home/satsuki/H000383" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 銚子丸が徒歩5分! 池袋直通バスあり、初期費用0円</div>
+</div>
+
+<div class="section-divider">— B 評 価 —</div>
+
+<!-- 5. そんぽの家S 大泉北 -->
+<div class="card">
+  <div class="card-header">
+    <h2>そんぽの家S 大泉北</h2>
+    <span class="badge badge-b">B評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">練馬区大泉町3丁目</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">大泉学園駅 バス</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">25〜27㎡</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約23〜24万円</span></div>
+  <a href="tel:0120371865" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-37-1865（入居相談）
+  </a>
+  <a href="https://kaigo.homes.co.jp/facility/detail/f=52817/" target="_blank" rel="noopener" class="web-link">▸ 施設情報を見る（LIFULL介護）</a>
+  <div class="memo">💡 銚子丸（大泉インター店）に最も近い、残りわずか</div>
+</div>
+
+<!-- 6. ココファン石神井台 -->
+<div class="card">
+  <div class="card-header">
+    <h2>ココファン石神井台</h2>
+    <span class="badge badge-b">B評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">練馬区石神井台8丁目</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">上石神井駅 / 石神井公園駅</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">25㎡（Bタイプ）</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約20〜24万円</span></div>
+  <a href="tel:0120503558" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-503-558
+  </a>
+  <a href="https://www.cocofump.co.jp/facilities/shakujiidai/" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 2023年新設、特定施設指定あり（介護安心）</div>
+</div>
+
+<!-- 7. そんぽの家S 練馬土支田 -->
+<div class="card">
+  <div class="card-header">
+    <h2>そんぽの家S 練馬土支田</h2>
+    <span class="badge badge-b">B評価</span>
+  </div>
+  <div class="info-row"><span class="label">タイプ</span><span class="value">サ高住</span></div>
+  <div class="info-row"><span class="label">住所</span><span class="value">練馬区土支田3丁目</span></div>
+  <div class="info-row"><span class="label">最寄り</span><span class="value">光が丘駅 バス</span></div>
+  <div class="info-row"><span class="label">居室</span><span class="value">約25㎡</span></div>
+  <div class="info-row"><span class="label">月額</span><span class="value">約21〜23万円</span></div>
+  <a href="tel:0120371865" class="tel-btn">
+    <span class="tel-icon">📞</span> 0120-37-1865（入居相談）
+  </a>
+  <a href="https://www.sompocare.com/service/home/satsuki/H000305" target="_blank" rel="noopener" class="web-link">▸ 公式サイトを見る</a>
+  <div class="memo">💡 はま寿司・がってん寿司が徒歩圏、初期費用0円</div>
+</div>
+
+<footer>
+  <div class="note">※ 費用・空室は2026年3月時点のWeb情報です。必ず直接お問い合わせください。</div>
+  <div class="common-tel">SOMPOケア共通相談: <a href="tel:0120371865">0120-37-1865</a></div>
+  <div class="common-tel">学研ココファン共通: <a href="tel:0120956432">0120-956-432</a></div>
+</footer>
+
+</body>
+</html>

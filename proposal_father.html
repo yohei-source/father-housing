@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>練馬区周辺 食事・サービス付き住宅のご案内</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  @page { size: 420mm 297mm; margin: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    font-family: "Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    background: #faf8f3; color: #333;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page {
+    width: 420mm; height: 297mm; padding: 2mm 3mm;
+    page-break-after: always; page-break-inside: avoid;
+    display: flex; flex-direction: column; background: #faf8f3;
+    overflow: hidden; margin: 0 auto;
+  }
+  .page:last-child { page-break-after: avoid; }
+  .facilities-container { flex: 1; display: flex; flex-direction: column; gap: 2mm; }
+  .facility-row {
+    flex: 1; display: flex; gap: 0;
+    background: #fff; border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden;
+    max-height: 144mm;
+  }
+  /* Photos: 2x2 grid */
+  .fac-photos {
+    flex: 1; display: grid;
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 1px; padding: 2mm; background: #f5f5f0;
+  }
+  .photo-cell { overflow: hidden; border-radius: 3px; }
+  .photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Info */
+  .fac-info {
+    flex: 1; padding: 2mm 3mm; display: flex; flex-direction: column;
+    border-left: 4px solid #2e7d5b; min-width: 0; overflow: hidden;
+  }
+  .rank-line { display: flex; align-items: center; gap: 4px; margin-bottom: 0.5mm; }
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    font-weight: bold; font-size: 11pt; color: #fff; flex-shrink: 0;
+  }
+  .rank-1 { background: linear-gradient(135deg, #d4a017, #f5d060); }
+  .rank-2 { background: linear-gradient(135deg, #888, #bbb); }
+  .rank-3 { background: linear-gradient(135deg, #b5651d, #d4954a); }
+  .rank-4, .rank-5, .rank-6 { background: linear-gradient(135deg, #2e7d5b, #4da37c); }
+  .fac-name { font-size: 13pt; font-weight: bold; color: #2e7d5b; }
+  .fac-exterior {
+    width: 130px; height: 85px; object-fit: cover; border-radius: 4px;
+    margin-left: auto; border: 1px solid #ddd;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15); flex-shrink: 0;
+  }
+  .fac-catch { font-size: 9.5pt; color: #555; margin: 0.3mm 0 0.5mm; line-height: 1.2; }
+  .fac-specs {
+    font-size: 9.5pt; background: #f0f7f3; border-radius: 3px;
+    padding: 1mm; margin-bottom: 0.5mm; line-height: 1.2;
+  }
+  .fac-specs dt { font-weight: bold; color: #2e7d5b; display: inline; }
+  .fac-specs dd { display: inline; margin-left: 2px; margin-right: 6px; }
+  .fac-merits { margin-bottom: 0.5mm; }
+  .fac-merits li {
+    font-size: 9.5pt; list-style: none; padding-left: 14px;
+    position: relative; line-height: 1.25;
+  }
+  .fac-merits li::before {
+    content: "✓"; position: absolute; left: 0; color: #2e7d5b; font-weight: bold;
+  }
+  .fac-note { font-size: 8pt; color: #c0392b; margin-bottom: 0.5mm; }
+  .score-table { border-collapse: collapse; font-size: 8pt; margin-bottom: 0.5mm; width: 100%; }
+  .score-table th {
+    background: #2e7d5b; color: #fff; padding: 1px 3px;
+    font-weight: normal; text-align: center;
+  }
+  .score-table td { padding: 1px 3px; text-align: center; border: 1px solid #ddd; }
+  .score-table .total { font-weight: bold; color: #2e7d5b; font-size: 9pt; }
+  .fac-dining { font-size: 8.5pt; line-height: 1.25; color: #555; flex: 1; overflow: hidden; }
+  .fac-dining-title { font-weight: bold; color: #2e7d5b; font-size: 9pt; margin-bottom: 0; }
+  .dining-grid { display: flex; flex-wrap: wrap; gap: 0 6px; }
+  .dining-item { white-space: nowrap; }
+  .dining-genre { font-weight: bold; color: #666; }
+  .m-d {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #c0392b; color: #fff; font-weight: bold;
+    width: 15px; height: 15px; border-radius: 2px; font-size: 8pt;
+    margin-right: 1px; vertical-align: middle;
+  }
+  .m-t {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #2e7d5b; color: #fff; font-weight: bold;
+    width: 15px; height: 15px; border-radius: 50%; font-size: 8pt;
+    margin-right: 1px; vertical-align: middle;
+  }
+  .m-o {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #2563eb; color: #fff; font-weight: bold;
+    width: 15px; height: 15px; border-radius: 2px; font-size: 8pt;
+    margin-right: 1px; vertical-align: middle;
+  }
+  .fac-transport {
+    font-size: 8.5pt; color: #555; margin-top: 0.5mm; padding-top: 0.5mm;
+    border-top: 1px solid #ccc; line-height: 1.25;
+  }
+  .fac-transport-title { font-weight: bold; color: #2e7d5b; font-size: 9pt; margin-bottom: 0; }
+  /* Map */
+  .fac-map-area {
+    flex: 1; display: flex; flex-direction: column; padding: 2mm;
+    background: #f9f9f6;
+  }
+  .map-container { flex: 1; border-radius: 4px; overflow: hidden; border: 1px solid #ccc; }
+  .leaflet-control-zoom { display: none !important; }
+  .leaflet-control-attribution { font-size: 5pt !important; }
+  .marker-facility {
+    background: #2e7d5b; color: #fff; border-radius: 50%;
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 14px; border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .marker-dining {
+    background: #c0392b; color: #fff; border-radius: 3px;
+    width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 10px; border: 1px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .marker-transport {
+    background: #2e7d5b; color: #fff; border-radius: 50%;
+    width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 10px; border: 1px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .marker-other {
+    background: #2563eb; color: #fff; border-radius: 3px;
+    width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 10px; border: 1px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="page">
+  <div class="facilities-container">
+
+    <!-- ===== 施設1: 江古田 ===== -->
+    <div class="facility-row">
+      <div class="fac-photos">
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/55844/03_04b281bb85b849c9f6b771aa0ca74c06.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/55844/07_eaa549b174fb5879735463ccd8412f46.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/55844/05_1f4ff239b8fbc32e9a4f8a5b409a159c.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/55844/02_ba6969dc36e998ae32a55d50d013d83b.jpg" alt=""></div>
+      </div>
+      <div class="fac-info">
+        <div class="rank-line">
+          <span class="rank-badge rank-1">1</span>
+          <span class="fac-name">そんぽの家S 江古田</span>
+          <img class="fac-exterior" src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/55844/01_8d9ab8e4c7bbe6a98a6b5a18af17c91d.jpg" alt="外観">
+        </div>
+        <div class="fac-catch">江古田駅から歩いて10分の食事・サービス付き住宅</div>
+        <div class="fac-specs">
+          <dl>
+            <dt>広さ:</dt><dd>約25〜28平米（キッチン・お風呂・トイレ付き）</dd>
+            <dt>買物:</dt><dd>コンビニ 徒歩2分</dd>
+          </dl>
+        </div>
+        <ul class="fac-merits">
+          <li>朝・昼・夜、おいしいごはんが出ます</li>
+          <li>外出は自由、好きな時にお出かけできます</li>
+          <li>すぐ近くに練馬総合病院があって安心</li>
+          <li>江古田は飲食店が多い学生街</li>
+        </ul>
+        <table class="score-table">
+          <tr><th>交通</th><th>飲食買物</th><th>部屋広さ</th><th>環境散歩</th><th>安心</th><th>合計</th></tr>
+          <tr><td>3</td><td>4</td><td>5</td><td>4</td><td>5</td><td class="total">21/25</td></tr>
+        </table>
+        <div class="fac-dining">
+          <div class="fac-dining-title">周辺のお店</div>
+          <div class="dining-grid">
+            <span class="dining-item"><span class="dining-genre">寿司</span> 銚子丸豊玉南(車5分)</span>
+            <span class="dining-item"><span class="dining-genre">うなぎ</span> 鰻の成瀬練馬</span>
+            <span class="dining-item"><span class="m-d">①</span><span class="dining-genre">ファミレス</span> ロイヤルホスト江古田</span>
+            <span class="dining-item"><span class="dining-genre">イタリアン</span> ジラソーレ(駅前)</span>
+            <span class="dining-item"><span class="m-d">②</span><span class="dining-genre">中華</span> 日高屋江古田南口</span>
+            <span class="dining-item"><span class="dining-genre">そば</span> 手打蕎麦じゆうさん</span>
+            <span class="dining-item"><span class="dining-genre">焼肉</span> 焼肉ハウス(駅前)</span>
+            <span class="dining-item"><span class="dining-genre">和食</span> ランチハウス(老舗食堂)</span>
+            <span class="dining-item"><span class="m-o">B</span><span class="dining-genre">コンビニ</span> ファミマ江古田日芸前(徒歩2分)</span>
+            <span class="dining-item"><span class="dining-genre">スーパー</span> マルマンストア江古田</span>
+          </div>
+        </div>
+        <div class="fac-transport">
+          <div class="fac-transport-title">周辺の交通</div>
+          <span class="m-t">❶</span>江古田駅(西武池袋線)　<span class="m-t">❷</span>豊玉中二丁目BS→新宿駅西口・中野駅方面　<span class="m-o">A</span>練馬総合病院　<span class="m-o">C</span>江古田の森公園
+        </div>
+      </div>
+      <div class="fac-map-area">
+        <div class="map-container" id="map1"></div>
+      </div>
+    </div>
+
+    <!-- ===== 施設2: 平和台 ===== -->
+    <div class="facility-row">
+      <div class="fac-photos">
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52821/06_ad3258bb1a8c80e92d2f64748a94b969.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52821/04_dcddfb3b89b290df61704604af8e417d.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52821/03_b34c9788dd6979bfaccc15327a961c19.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52821/05_a6fa44c7f814a67e7bfacb623fbbf54c.jpg" alt=""></div>
+      </div>
+      <div class="fac-info">
+        <div class="rank-line">
+          <span class="rank-badge rank-2">2</span>
+          <span class="fac-name">そんぽの家S 平和台</span>
+          <img class="fac-exterior" src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52821/01_625db4515ac69806ec1bb32ae90eda21.jpg" alt="外観">
+        </div>
+        <div class="fac-catch">平和台駅から歩いて4分の食事・サービス付き住宅</div>
+        <div class="fac-specs">
+          <dl>
+            <dt>広さ:</dt><dd>約25〜27平米（キッチン・お風呂・トイレ付き）</dd>
+            <dt>買物:</dt><dd>コンビニ 徒歩2分</dd>
+          </dl>
+        </div>
+        <ul class="fac-merits">
+          <li>駅がとても近い（徒歩4分）</li>
+          <li>城北中央公園が近くて散歩に最適</li>
+          <li>バスで赤羽・池袋方面もすぐ</li>
+          <li>バーミヤンが徒歩4分</li>
+        </ul>
+        <div class="fac-note">※現在満室の可能性あり</div>
+        <table class="score-table">
+          <tr><th>交通</th><th>飲食買物</th><th>部屋広さ</th><th>環境散歩</th><th>安心</th><th>合計</th></tr>
+          <tr><td>5</td><td>4</td><td>4</td><td>4</td><td>3</td><td class="total">20/25</td></tr>
+        </table>
+        <div class="fac-dining">
+          <div class="fac-dining-title">周辺のお店</div>
+          <div class="dining-grid">
+            <span class="dining-item"><span class="dining-genre">寿司</span> はま寿司練馬春日町</span>
+            <span class="dining-item"><span class="dining-genre">うなぎ</span> 鰻の成瀬中村橋</span>
+            <span class="dining-item"><span class="m-d">①</span><span class="dining-genre">ファミレス</span> バーミヤン平和台駅前(徒歩4分)</span>
+            <span class="dining-item"><span class="m-d">②</span><span class="dining-genre">イタリアン</span> VANSAN平和台</span>
+            <span class="dining-item"><span class="dining-genre">そば</span> そば処ながみ</span>
+            <span class="dining-item"><span class="m-d">③</span><span class="dining-genre">焼肉</span> 安楽亭平和台</span>
+            <span class="dining-item"><span class="dining-genre">和食</span> てんぐ大ホール平和台</span>
+            <span class="dining-item"><span class="m-o">A</span><span class="dining-genre">コンビニ</span> セブンイレブン平和台駅前(徒歩2分)</span>
+            <span class="dining-item"><span class="dining-genre">スーパー</span> ライフ平和台</span>
+          </div>
+        </div>
+        <div class="fac-transport">
+          <div class="fac-transport-title">周辺の交通</div>
+          <span class="m-t">❶</span>平和台駅(副都心線/有楽町線)→池袋・渋谷方面　BS→赤羽・光が丘方面　<span class="m-o">B</span>城北中央公園
+        </div>
+      </div>
+      <div class="fac-map-area">
+        <div class="map-container" id="map2"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page">
+  <div class="facilities-container">
+
+    <!-- ===== 施設3: 板橋若木 ===== -->
+    <div class="facility-row">
+      <div class="fac-photos">
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52781/07_0fd89b3c5b33a367ccd1e8c4bb238647.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52781/03_4e9b1f97a8466317af915f37d9e096a4.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52781/10_925e9a5614fd196cd371bb4aff8aa031.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52781/02_5828e8b1542cf51384f542ddbfb80e02.jpg" alt=""></div>
+      </div>
+      <div class="fac-info">
+        <div class="rank-line">
+          <span class="rank-badge rank-3">3</span>
+          <span class="fac-name">そんぽの家S 板橋若木</span>
+          <img class="fac-exterior" src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52781/01_e0179ea7a1d326dbef060f9e0d86009a.jpg" alt="外観">
+        </div>
+        <div class="fac-catch">閑静な住宅街の食事・サービス付き住宅（ときわ台エリア）</div>
+        <div class="fac-specs">
+          <dl>
+            <dt>広さ:</dt><dd>約25〜27平米（キッチン・お風呂・トイレ付き）</dd>
+            <dt>規模:</dt><dd>全45室</dd>
+          </dl>
+        </div>
+        <ul class="fac-merits">
+          <li>お部屋が広め（25〜27平米）</li>
+          <li>全室にお風呂・キッチン付きで自由な暮らし</li>
+          <li>24時間スタッフ常駐で安心</li>
+          <li>ときわ台駅からバスでもアクセス可能</li>
+        </ul>
+        <table class="score-table">
+          <tr><th>交通</th><th>飲食買物</th><th>部屋広さ</th><th>環境散歩</th><th>安心</th><th>合計</th></tr>
+          <tr><td>3</td><td>4</td><td>5</td><td>3</td><td>4</td><td class="total">19/25</td></tr>
+        </table>
+        <div class="fac-dining">
+          <div class="fac-dining-title">周辺のお店</div>
+          <div class="dining-grid">
+            <span class="dining-item"><span class="m-d">③</span><span class="dining-genre">寿司</span> 銚子丸東新町(車5分)</span>
+            <span class="dining-item"><span class="dining-genre">うなぎ</span> 鮒兼ときわ台(駅前)</span>
+            <span class="dining-item"><span class="m-d">①</span><span class="dining-genre">ファミレス</span> ガストときわ台/デニーズ上板橋</span>
+            <span class="dining-item"><span class="dining-genre">イタリアン</span> カッチャトーレ(老舗名店)</span>
+            <span class="dining-item"><span class="m-d">②</span><span class="dining-genre">中華</span> 日高屋ときわ台北口</span>
+            <span class="dining-item"><span class="dining-genre">そば</span> 舟蕎山(手打名店)/稲迺家(老舗)</span>
+            <span class="dining-item"><span class="dining-genre">焼肉</span> 焼肉きんぐ前野町/焼肉いっしん</span>
+            <span class="dining-item"><span class="dining-genre">和食</span> 割烹一声(リーズナブル)</span>
+            <span class="dining-item"><span class="m-o">A</span><span class="dining-genre">コンビニ</span> セブンイレブン若木3丁目</span>
+            <span class="dining-item"><span class="dining-genre">スーパー</span> コモディイイダ上板橋/Big-A西台</span>
+          </div>
+        </div>
+        <div class="fac-transport">
+          <div class="fac-transport-title">周辺の交通</div>
+          <span class="m-t">❶</span>ときわ台駅(東武東上線)　<span class="m-t">❷</span>若木三丁目BS→ときわ台駅・志村三丁目方面　<span class="m-o">B</span>前野公園
+        </div>
+      </div>
+      <div class="fac-map-area">
+        <div class="map-container" id="map3"></div>
+      </div>
+    </div>
+
+    <!-- ===== 施設4: 上石神井 ===== -->
+    <div class="facility-row">
+      <div class="fac-photos">
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52820/09_e949ec48e276b0b09e1aa5976fdfda89.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52820/08_d5f8329609bd48b98fb0fc19344f9995.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52820/03_31969487d6bb44b1e905527c4d815eb6.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52820/05_0c2dae7a1e6487733e68004204695140.jpg" alt=""></div>
+      </div>
+      <div class="fac-info">
+        <div class="rank-line">
+          <span class="rank-badge rank-4">4</span>
+          <span class="fac-name">そんぽの家S 上石神井</span>
+          <img class="fac-exterior" src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52820/01_2afb283c069826773614e8a8013c25f6.jpg" alt="外観">
+        </div>
+        <div class="fac-catch">上石神井駅から歩いて5分の食事・サービス付き住宅</div>
+        <div class="fac-specs">
+          <dl>
+            <dt>広さ:</dt><dd>約25平米（キッチン・お風呂・トイレ付き）</dd>
+            <dt>買物:</dt><dd>駅前にスーパー（西友）</dd>
+          </dl>
+        </div>
+        <ul class="fac-merits">
+          <li>駅が近い（徒歩5分）、買い物も便利</li>
+          <li>石神井公園まで電車1駅、散歩に最適</li>
+          <li>バスで吉祥寺・大泉学園方面にも行けます</li>
+          <li>丸亀製麺・ジョナサンが徒歩3分</li>
+        </ul>
+        <table class="score-table">
+          <tr><th>交通</th><th>飲食買物</th><th>部屋広さ</th><th>環境散歩</th><th>安心</th><th>合計</th></tr>
+          <tr><td>5</td><td>4</td><td>3</td><td>4</td><td>3</td><td class="total">19/25</td></tr>
+        </table>
+        <div class="fac-dining">
+          <div class="fac-dining-title">周辺のお店</div>
+          <div class="dining-grid">
+            <span class="dining-item"><span class="dining-genre">寿司</span> はま寿司練馬関町(車5分)</span>
+            <span class="dining-item"><span class="m-d">③</span><span class="dining-genre">うなぎ</span> 鰻の成瀬上石神井(徒歩5分)</span>
+            <span class="dining-item"><span class="m-d">①</span><span class="dining-genre">ファミレス</span> ジョナサン上石神井(徒歩3分)</span>
+            <span class="dining-item"><span class="dining-genre">イタリアン</span> cafebaruRAVI(駅前)</span>
+            <span class="dining-item"><span class="m-d">②</span><span class="dining-genre">中華</span> 日高屋上石神井南口</span>
+            <span class="dining-item"><span class="m-d">④</span><span class="dining-genre">そば</span> いなくら/丸亀製麺(徒歩3分)</span>
+            <span class="dining-item"><span class="dining-genre">焼肉</span> 安楽亭/牛繁(5-8分)</span>
+            <span class="dining-item"><span class="dining-genre">和食</span> カフェコメコ</span>
+            <span class="dining-item"><span class="dining-genre">コンビニ</span> ファミマ上石神井駅前</span>
+            <span class="dining-item"><span class="m-o">A</span><span class="dining-genre">スーパー</span> 西友上石神井(駅前)</span>
+          </div>
+        </div>
+        <div class="fac-transport">
+          <div class="fac-transport-title">周辺の交通</div>
+          <span class="m-t">❶</span>上石神井駅(西武新宿線)　BS→吉祥寺・大泉学園・成増方面　石神井公園(池袋線1駅)
+        </div>
+      </div>
+      <div class="fac-map-area">
+        <div class="map-container" id="map4"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page">
+  <div class="facilities-container">
+
+    <!-- ===== 施設5: 大泉学園 ===== -->
+    <div class="facility-row">
+      <div class="fac-photos">
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/1056/63455/02_4e62210aa847a6198bd765e90b110557.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/1056/63455/05_ff043dcfb0f0390960c13ffa4f1884f4.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/1056/63455/04_37efd1e321e3ef13b8b64d4d416cc686.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/1056/63455/06_1f895957473c2a2cc70cf7f5b2a08cf7.jpg" alt=""></div>
+      </div>
+      <div class="fac-info">
+        <div class="rank-line">
+          <span class="rank-badge rank-5">5</span>
+          <span class="fac-name">ココファン大泉学園</span>
+          <img class="fac-exterior" src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/1056/63455/01_fd53153a1c418afc15ff3000e3d0a34b.jpg" alt="外観">
+        </div>
+        <div class="fac-catch">大泉学園の緑豊かな食事・サービス付き住宅</div>
+        <div class="fac-specs">
+          <dl>
+            <dt>広さ:</dt><dd>約27平米（キッチン付き）</dd>
+            <dt>特徴:</dt><dd>2025年にできたばかりの新築</dd>
+          </dl>
+        </div>
+        <ul class="fac-merits">
+          <li>新築できれいな建物です</li>
+          <li>自炊も外食も自由にできます</li>
+          <li>大泉中央公園が近くて緑がいっぱい</li>
+          <li>みどりバスで大泉学園駅へ直通</li>
+        </ul>
+        <table class="score-table">
+          <tr><th>交通</th><th>飲食買物</th><th>部屋広さ</th><th>環境散歩</th><th>安心</th><th>合計</th></tr>
+          <tr><td>2</td><td>4</td><td>4</td><td>5</td><td>4</td><td class="total">19/25</td></tr>
+        </table>
+        <div class="fac-dining">
+          <div class="fac-dining-title">周辺のお店</div>
+          <div class="dining-grid">
+            <span class="dining-item"><span class="m-d">①</span><span class="dining-genre">寿司</span> 銚子丸大泉インター</span>
+            <span class="dining-item"><span class="dining-genre">うなぎ</span> 鰻の成瀬大泉学園/こうの</span>
+            <span class="dining-item"><span class="m-d">②</span><span class="dining-genre">ファミレス</span> ガスト/デニーズ/サイゼリヤ(駅前)</span>
+            <span class="dining-item"><span class="dining-genre">イタリアン</span> リストランテカルド/リオーネ</span>
+            <span class="dining-item"><span class="dining-genre">中華</span> 日高屋大泉学園</span>
+            <span class="dining-item"><span class="dining-genre">そば</span> じねんじょ庵大泉学園</span>
+            <span class="dining-item"><span class="dining-genre">焼肉</span> 牛角/叙々苑(駅周辺)</span>
+            <span class="dining-item"><span class="dining-genre">和食</span> 鮮魚まるふく(駅前)</span>
+            <span class="dining-item"><span class="dining-genre">コンビニ</span> セブンイレブン大泉学園町(5-10分)</span>
+            <span class="dining-item"><span class="dining-genre">スーパー</span> 業務スーパー大泉</span>
+          </div>
+        </div>
+        <div class="fac-transport">
+          <div class="fac-transport-title">周辺の交通</div>
+          <span class="m-t">❶</span>大泉学園駅(西武池袋線)　<span class="m-o">A</span>大泉郵便局BS→みどりバス循環あり　<span class="m-o">B</span>大泉中央公園
+        </div>
+      </div>
+      <div class="fac-map-area">
+        <div class="map-container" id="map5"></div>
+      </div>
+    </div>
+
+    <!-- ===== 施設6: ときわ台南 ===== -->
+    <div class="facility-row">
+      <div class="fac-photos">
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52783/05_7729f802f669bc7d2b127ce5b37de024.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52783/04_2c875b774edd624e472b8d495dc28ad6.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52783/10_aaf0d029c1991ebaf1a059f1b95b02d0.jpg" alt=""></div>
+        <div class="photo-cell"><img src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52783/02_cdf712cbbbaf7c13aab98c7fb9af8870.jpg" alt=""></div>
+      </div>
+      <div class="fac-info">
+        <div class="rank-line">
+          <span class="rank-badge rank-6">6</span>
+          <span class="fac-name">そんぽの家S ときわ台南</span>
+          <img class="fac-exterior" src="https://d3lqfxv2uj61gi.cloudfront.net/kaigo/facility/4788/52783/01_a125a84ef682d563106ea241db89299c.jpg" alt="外観">
+        </div>
+        <div class="fac-catch">銚子丸が歩いて5分！池袋直通バスもあります</div>
+        <div class="fac-specs">
+          <dl>
+            <dt>広さ:</dt><dd>約25平米（キッチン・お風呂・トイレ付き）</dd>
+            <dt>環境:</dt><dd>目の前に公園</dd>
+          </dl>
+        </div>
+        <ul class="fac-merits">
+          <li>銚子丸（お寿司）が歩いて5分のところにあります</li>
+          <li>目の前が公園で散歩に便利</li>
+          <li>バスで池袋に直通！買い物にも便利</li>
+          <li>全室にお風呂・キッチン付き</li>
+        </ul>
+        <table class="score-table">
+          <tr><th>交通</th><th>飲食買物</th><th>部屋広さ</th><th>環境散歩</th><th>安心</th><th>合計</th></tr>
+          <tr><td>4</td><td>4</td><td>3</td><td>4</td><td>3</td><td class="total">18/25</td></tr>
+        </table>
+        <div class="fac-dining">
+          <div class="fac-dining-title">周辺のお店</div>
+          <div class="dining-grid">
+            <span class="dining-item"><span class="m-d">①</span><span class="dining-genre">寿司</span> 銚子丸東新町(徒歩5分!)</span>
+            <span class="dining-item"><span class="dining-genre">うなぎ</span> 一福(中板橋)/鰻の成瀬板橋</span>
+            <span class="dining-item"><span class="m-d">②</span><span class="dining-genre">ファミレス</span> ガストときわ台/デニーズ上板橋</span>
+            <span class="dining-item"><span class="dining-genre">イタリアン</span> カッチャトーレ(老舗名店)</span>
+            <span class="dining-item"><span class="m-d">③</span><span class="dining-genre">中華</span> 日高屋ときわ台北口</span>
+            <span class="dining-item"><span class="dining-genre">そば</span> 富田屋(手打ち人気店)</span>
+            <span class="dining-item"><span class="dining-genre">焼肉</span> 焼肉いっしん(駅前)/焼肉きんぐ</span>
+            <span class="dining-item"><span class="dining-genre">和食</span> 割烹一声(海鮮丼760円)</span>
+            <span class="dining-item"><span class="m-o">A</span><span class="dining-genre">コンビニ</span> セブンイレブン東新町(徒歩3分)</span>
+            <span class="dining-item"><span class="dining-genre">スーパー</span> ライフ前野町</span>
+          </div>
+        </div>
+        <div class="fac-transport">
+          <div class="fac-transport-title">周辺の交通</div>
+          <span class="m-t">❶</span>ときわ台駅(東武東上線)　<span class="m-t">❷</span>東新町一丁目BS→池袋駅東口直通・光が丘方面　<span class="m-o">B</span>緑ケ丘第一公園
+        </div>
+      </div>
+      <div class="fac-map-area">
+        <div class="map-container" id="map6"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function makeIcon(cssClass, label) {
+    return L.divIcon({
+      className: '',
+      html: '<div class="' + cssClass + '">' + label + '</div>',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10]
+    });
+  }
+  function facilityIcon() {
+    return L.divIcon({
+      className: '',
+      html: '<div class="marker-facility">H</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+  }
+  function staticMap(id, center, zoom) {
+    var map = L.map(id, {
+      center: center, zoom: zoom,
+      zoomControl: false, dragging: false, touchZoom: false,
+      scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false,
+      keyboard: false, tap: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OSM &copy; CARTO',
+      subdomains: 'abcd'
+    }).addTo(map);
+    if (window._leafletMaps) window._leafletMaps.push(map);
+    return map;
+  }
+
+  var mapDefs = [
+    function() {
+      var m1 = staticMap('map1', [35.734161, 139.678192], 15);
+      L.marker([35.734161, 139.678192], {icon: facilityIcon()}).addTo(m1);
+      L.marker([35.737738, 139.672859], {icon: makeIcon('marker-transport','❶')}).addTo(m1);
+      L.marker([35.731216, 139.658936], {icon: makeIcon('marker-transport','❷')}).addTo(m1);
+      L.marker([35.732224, 139.672607], {icon: makeIcon('marker-dining','①')}).addTo(m1);
+      L.marker([35.737160, 139.673782], {icon: makeIcon('marker-dining','②')}).addTo(m1);
+      L.marker([35.733109, 139.677277], {icon: makeIcon('marker-other','A')}).addTo(m1);
+      L.marker([35.738312, 139.675598], {icon: makeIcon('marker-other','B')}).addTo(m1);
+      L.marker([35.727409, 139.665497], {icon: makeIcon('marker-other','C')}).addTo(m1);
+    },
+    function() {
+      var m2 = staticMap('map2', [35.756805, 139.656815], 16);
+      L.marker([35.756805, 139.656815], {icon: facilityIcon()}).addTo(m2);
+      L.marker([35.757404, 139.654449], {icon: makeIcon('marker-transport','❶')}).addTo(m2);
+      L.marker([35.757816, 139.653763], {icon: makeIcon('marker-dining','①')}).addTo(m2);
+      L.marker([35.757100, 139.654200], {icon: makeIcon('marker-dining','②')}).addTo(m2);
+      L.marker([35.757919, 139.652786], {icon: makeIcon('marker-dining','③')}).addTo(m2);
+      L.marker([35.757687, 139.655045], {icon: makeIcon('marker-other','A')}).addTo(m2);
+      L.marker([35.756561, 139.673019], {icon: makeIcon('marker-other','B')}).addTo(m2);
+    },
+    function() {
+      var m3 = staticMap('map3', [35.773575, 139.677368], 15);
+      L.marker([35.773575, 139.677368], {icon: facilityIcon()}).addTo(m3);
+      L.marker([35.758739, 139.689774], {icon: makeIcon('marker-transport','❶')}).addTo(m3);
+      L.marker([35.774200, 139.676500], {icon: makeIcon('marker-transport','❷')}).addTo(m3);
+      L.marker([35.757816, 139.690100], {icon: makeIcon('marker-dining','①')}).addTo(m3);
+      L.marker([35.758500, 139.689200], {icon: makeIcon('marker-dining','②')}).addTo(m3);
+      L.marker([35.757122, 139.681381], {icon: makeIcon('marker-dining','③')}).addTo(m3);
+      L.marker([35.774990, 139.675644], {icon: makeIcon('marker-other','A')}).addTo(m3);
+      L.marker([35.770500, 139.672800], {icon: makeIcon('marker-other','B')}).addTo(m3);
+    },
+    function() {
+      var m4 = staticMap('map4', [35.726555, 139.595245], 16);
+      L.marker([35.726555, 139.595245], {icon: facilityIcon()}).addTo(m4);
+      L.marker([35.725964, 139.591690], {icon: makeIcon('marker-transport','❶')}).addTo(m4);
+      L.marker([35.729477, 139.597794], {icon: makeIcon('marker-dining','①')}).addTo(m4);
+      L.marker([35.726120, 139.591324], {icon: makeIcon('marker-dining','②')}).addTo(m4);
+      L.marker([35.726723, 139.590057], {icon: makeIcon('marker-dining','③')}).addTo(m4);
+      L.marker([35.729576, 139.596069], {icon: makeIcon('marker-dining','④')}).addTo(m4);
+      L.marker([35.725945, 139.591858], {icon: makeIcon('marker-other','A')}).addTo(m4);
+    },
+    function() {
+      var m5 = staticMap('map5', [35.765663, 139.584564], 14);
+      L.marker([35.765663, 139.584564], {icon: facilityIcon()}).addTo(m5);
+      L.marker([35.750179, 139.585770], {icon: makeIcon('marker-transport','❶')}).addTo(m5);
+      L.marker([35.757423, 139.597916], {icon: makeIcon('marker-dining','①')}).addTo(m5);
+      L.marker([35.748936, 139.585556], {icon: makeIcon('marker-dining','②')}).addTo(m5);
+      L.marker([35.765255, 139.587738], {icon: makeIcon('marker-other','A')}).addTo(m5);
+      L.marker([35.775444, 139.597321], {icon: makeIcon('marker-other','B')}).addTo(m5);
+    },
+    function() {
+      var m6 = staticMap('map6', [35.757122, 139.681381], 15);
+      L.marker([35.757122, 139.681381], {icon: facilityIcon()}).addTo(m6);
+      L.marker([35.758739, 139.689774], {icon: makeIcon('marker-transport','❶')}).addTo(m6);
+      L.marker([35.757300, 139.682800], {icon: makeIcon('marker-transport','❷')}).addTo(m6);
+      L.marker([35.757500, 139.683500], {icon: makeIcon('marker-dining','①')}).addTo(m6);
+      L.marker([35.757816, 139.690100], {icon: makeIcon('marker-dining','②')}).addTo(m6);
+      L.marker([35.758500, 139.689200], {icon: makeIcon('marker-dining','③')}).addTo(m6);
+      L.marker([35.760315, 139.682144], {icon: makeIcon('marker-other','A')}).addTo(m6);
+      L.marker([35.756847, 139.680908], {icon: makeIcon('marker-other','B')}).addTo(m6);
+    }
+  ];
+
+  // Initialize all maps and store references globally
+  window._leafletMaps = [];
+  mapDefs.forEach(function(fn) { fn(); });
+});
+</script>
+
+</body>
+</html>

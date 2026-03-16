@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>父 転居先候補</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Password gate */
+  #gate {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    padding: 40px 32px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+  }
+  #gate h1 { font-size: 18px; margin-bottom: 8px; }
+  #gate p { font-size: 13px; color: #666; margin-bottom: 20px; }
+  #gate input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    text-align: center;
+  }
+  #gate input:focus { border-color: #2563eb; }
+  #gate button {
+    width: 100%;
+    padding: 12px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  #gate button:active { background: #1d4ed8; }
+  #gate .error { color: #c0392b; font-size: 13px; margin-top: 8px; display: none; }
+
+  /* Main content */
+  #content {
+    display: none;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+  #content h1 { font-size: 20px; margin-bottom: 12px; }
+  .nav-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .nav-card a {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    text-decoration: none;
+    color: #222;
+    gap: 16px;
+  }
+  .nav-card a:active { background: #f5f5f5; }
+  .nav-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .nav-icon.blue { background: #eef4ff; }
+  .nav-icon.green { background: #ecfdf5; }
+  .nav-icon.orange { background: #fff7ed; }
+  .nav-title { font-size: 16px; font-weight: bold; }
+  .nav-desc { font-size: 13px; color: #666; margin-top: 2px; }
+  .nav-arrow { margin-left: auto; color: #ccc; font-size: 20px; }
+  .footer { text-align: center; font-size: 11px; color: #aaa; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h1>家族専用ページ</h1>
+  <p>合言葉を入力してください</p>
+  <input type="password" id="pw" placeholder="合言葉" autocomplete="off">
+  <button onclick="checkPw()">入る</button>
+  <div class="error" id="err">合言葉が違います</div>
+</div>
+
+<div id="content">
+  <h1>父 転居先候補</h1>
+
+  <div class="nav-card">
+    <a href="comparison_brother.html">
+      <div class="nav-icon blue">📋</div>
+      <div>
+        <div class="nav-title">施設比較表</div>
+        <div class="nav-desc">A評価6施設 + B評価3施設の詳細比較</div>
+      </div>
+      <div class="nav-arrow">›</div>
+    </a>
+  </div>
+
+  <div class="nav-card">
+    <a href="contacts_line.html">
+      <div class="nav-icon green">📞</div>
+      <div>
+        <div class="nav-title">連絡先一覧</div>
+        <div class="nav-desc">電話番号タップで発信・公式サイトリンク</div>
+      </div>
+      <div class="nav-arrow">›</div>
+    </a>
+  </div>
+
+  <div class="nav-card">
+    <a href="proposal_father.html">
+      <div class="nav-icon orange">🗺️</div>
+      <div>
+        <div class="nav-title">父用ビジュアル資料</div>
+        <div class="nav-desc">写真・地図付きA3提案書（印刷用）</div>
+      </div>
+      <div class="nav-arrow">›</div>
+    </a>
+  </div>
+
+  <div class="footer">最終更新: 2026年3月16日</div>
+</div>
+
+<script>
+// Simple hash check (not cryptographic security, just family-level gate)
+function simpleHash(s) {
+  var h = 0;
+  for (var i = 0; i < s.length; i++) {
+    h = ((h << 5) - h) + s.charCodeAt(i);
+    h |= 0;
+  }
+  return h;
+}
+
+function checkPw() {
+  var pw = document.getElementById('pw').value;
+  // Hash of the password - set your family password here
+  if (simpleHash(pw) === -576632640) {
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    sessionStorage.setItem('auth', '1');
+  } else {
+    document.getElementById('err').style.display = 'block';
+  }
+}
+
+document.getElementById('pw').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkPw();
+});
+
+// Keep session
+if (sessionStorage.getItem('auth') === '1') {
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('content').style.display = 'block';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>父 転居先候補 — 施設比較表（詳細版）</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #222;
+    background: #f0f2f5;
+    padding: 12px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 18px; margin-bottom: 4px; }
+  h2 {
+    font-size: 16px;
+    margin: 28px 0 12px;
+    border-left: 4px solid #2563eb;
+    padding-left: 8px;
+  }
+  .date { font-size: 13px; color: #555; margin-bottom: 14px; }
+
+  /* Info box */
+  .info-box {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .info-box dl { margin: 4px 0; }
+  .info-box dt { font-weight: bold; }
+  .info-box dt::after { content: "："; }
+  .info-box dd { margin-left: 0; margin-bottom: 4px; }
+
+  /* Facility cards */
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .rank-a .rank-badge { background: #2563eb; }
+  .rank-b .rank-badge { background: #64748b; }
+  .rank-a .card-header { background: #eef4ff; border-bottom: 1px solid #d4e0f7; }
+  .rank-b .card-header { background: #f1f5f9; border-bottom: 1px solid #e0e4ea; }
+  .card-title {
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+  .card-title small {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    color: #666;
+    margin-top: 2px;
+  }
+  .card-body { padding: 12px 16px; }
+  .card-row {
+    display: flex;
+    padding: 6px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+  }
+  .card-row:last-child { border-bottom: none; }
+  .card-label {
+    width: 90px;
+    min-width: 90px;
+    color: #666;
+    font-size: 12px;
+    padding-top: 1px;
+  }
+  .card-value {
+    flex: 1;
+    font-weight: 500;
+  }
+  .card-value small {
+    font-weight: normal;
+    color: #888;
+    font-size: 11px;
+  }
+  .price-highlight {
+    font-size: 18px;
+    font-weight: bold;
+    color: #2563eb;
+  }
+  .rank-b .price-highlight { color: #475569; }
+
+  /* Cost breakdown details */
+  details {
+    margin-top: 4px;
+  }
+  details summary {
+    font-size: 12px;
+    color: #2563eb;
+    cursor: pointer;
+    padding: 4px 0;
+    user-select: none;
+  }
+  .cost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    font-size: 12px;
+    padding: 6px 0;
+    color: #444;
+  }
+  .cost-grid dt { color: #888; }
+  .cost-grid dd { text-align: right; font-weight: 500; }
+
+  /* Tel link */
+  .tel-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .tel-link:active { color: #1d4ed8; }
+
+  /* Environment cards */
+  .env-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  .env-card-name {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #2563eb;
+  }
+  .rank-b-env .env-card-name { border-bottom-color: #64748b; }
+  .env-row {
+    display: flex;
+    padding: 3px 0;
+    gap: 8px;
+  }
+  .env-label {
+    min-width: 80px;
+    color: #888;
+    font-size: 12px;
+  }
+  .env-value { flex: 1; }
+
+  /* C table - compact enough for mobile */
+  .c-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .c-table th {
+    background: #78716c;
+    color: #fff;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 12px;
+  }
+  .c-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+  }
+  .c-table tr:last-child td { border-bottom: none; }
+  .c-badge {
+    display: inline-block;
+    background: #cbd5e1;
+    color: #333;
+    font-weight: bold;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+
+  /* Actions */
+  .actions {
+    background: #fffbe6;
+    border: 1px solid #e5c800;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .actions ol { margin-left: 20px; }
+  .actions li { margin: 5px 0; font-size: 14px; }
+
+  /* Sources */
+  .sources {
+    font-size: 12px;
+    color: #555;
+    margin-top: 20px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .sources h3 { font-size: 14px; margin-bottom: 8px; }
+  .sources h4 { font-size: 13px; margin: 12px 0 6px; color: #333; }
+  .sources a { color: #2563eb; word-break: break-all; }
+  .sources ul { list-style: none; margin: 4px 0 8px 0; }
+  .sources li { margin: 4px 0; }
+
+  .footer-date {
+    text-align: center;
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 16px;
+    padding-bottom: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>父 転居先候補 — 施設比較表</h1>
+<p class="date">2026年3月16日作成</p>
+
+<div class="info-box">
+  <dl><dt>対象者</dt><dd>昭和23年生まれ（77歳）、要支援2、軽度認知症あり</dd></dl>
+  <dl><dt>現住所</dt><dd>練馬区高松4-14-18 サニーコート高松（3LDK）</dd></dl>
+  <dl><dt>希望条件</dt><dd>月額20〜25万円、25㎡以上、食事提供、外出自由、練馬区内</dd></dl>
+</div>
+
+<!-- ===== A評価 施設カード ===== -->
+<h2>A評価（6施設）</h2>
+
+<!-- 江古田 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S 江古田<small>サ高住</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約20.2万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">練馬区旭丘2-5-2</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">江古田駅 徒歩10分</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.17〜27.97㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>123,000円</dd>
+            <dt>管理費</dt><dd>15,810円</dd>
+            <dt>食費</dt><dd>58,320円<br><small>（3食30日）</small></dd>
+            <dt>サービス費</dt><dd>63,030円</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕（選択制）</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由 <small>24時間面会可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">外部サービス利用 <small>（特定施設指定なし）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">わずか</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value">
+        <a href="tel:0120371865" class="tel-link">0120-37-1865</a><br>
+        <a href="tel:0359645880" class="tel-link">03-5964-5880</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 平和台 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S 平和台<small>サ高住</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約23〜24万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">練馬区平和台4-9-14</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">平和台駅 徒歩4分</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.17〜27.45㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>約130,000円</dd>
+            <dt>管理費</dt><dd>約13,000円</dd>
+            <dt>食費</dt><dd>約56,000円</dd>
+            <dt>サービス費</dt><dd>約38,500円</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">外部サービス利用</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">満室情報あり <small>（要確認）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120371865" class="tel-link">0120-37-1865</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 板橋若木 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S 板橋若木<small>サ高住（東上線エリア）</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約20〜21万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">板橋区若木3丁目</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">ときわ台駅 バス8分</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.17〜27.27㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>要確認</dd>
+            <dt>管理費</dt><dd>要確認</dd>
+            <dt>食費</dt><dd>要確認</dd>
+            <dt>サービス費</dt><dd>要確認</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">対応可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120371865" class="tel-link">0120-37-1865</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 上石神井 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S 上石神井<small>サ高住</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約21〜24万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">練馬区上石神井2-22-27</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">上石神井駅 徒歩5分</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.18〜25.41㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>要確認</dd>
+            <dt>管理費</dt><dd>要確認</dd>
+            <dt>食費</dt><dd>要確認</dd>
+            <dt>サービス費</dt><dd>要確認</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可 <small>（要介護5まで）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">対応可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120371865" class="tel-link">0120-37-1865</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 大泉学園 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">ココファン大泉学園<small>サ高住（Bタイプ）</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約25.4万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">練馬区大泉学園町5-11-10</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">大泉学園駅 バス9分+徒歩3〜6分</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">26.72〜27.02㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">敷金2ヶ月 <small>238,000〜248,000円</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>119,000〜124,000円</dd>
+            <dt>共益費</dt><dd>25,600円</dd>
+            <dt>食費</dt><dd>63,660円<br><small>（3食）</small></dd>
+            <dt>サービス費</dt><dd>45,100円</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕（希望制） <small>介護食対応・自炊外食可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可 <small>（重度含む）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value"><strong>看取りまで対応可</strong></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">予約受付中</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value">
+        <a href="tel:0120956432" class="tel-link">0120-956-432</a><br>
+        <a href="tel:0364311860" class="tel-link">03-6431-1860</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ときわ台南 -->
+<div class="card rank-a">
+  <div class="card-header">
+    <span class="rank-badge">A</span>
+    <div class="card-title">そんぽの家S ときわ台南<small>サ高住（東上線エリア）</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約22万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">板橋区東新町1丁目</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">ときわ台駅 徒歩13分</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">約25㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>要確認</dd>
+            <dt>管理費</dt><dd>要確認</dd>
+            <dt>食費</dt><dd>要確認</dd>
+            <dt>サービス費</dt><dd>要確認</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">対応可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120371865" class="tel-link">0120-37-1865</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== B評価 施設カード ===== -->
+<h2>B評価（3施設）</h2>
+
+<!-- 大泉北 -->
+<div class="card rank-b">
+  <div class="card-header">
+    <span class="rank-badge">B</span>
+    <div class="card-title">そんぽの家S 大泉北<small>サ高住</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約23〜24万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">練馬区大泉町3丁目</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">大泉学園駅 バス</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.17〜27.27㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>111,000円</dd>
+            <dt>管理費</dt><dd>12,000円</dd>
+            <dt>食費</dt><dd>約56,000円</dd>
+            <dt>サービス費</dt><dd>51,700円</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">外部サービス利用</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">残りわずか</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120371865" class="tel-link">0120-37-1865</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ココファン石神井台 -->
+<div class="card rank-b">
+  <div class="card-header">
+    <span class="rank-badge">B</span>
+    <div class="card-title">ココファン石神井台<small>サ高住（Bタイプ・特定施設指定あり）</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約20〜24万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">練馬区石神井台8丁目</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">上石神井駅／石神井公園駅</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">25.06〜25.22㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">敷金2ヶ月 <small>（約200,000円）</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>要確認</dd>
+            <dt>共益費</dt><dd>22,600円</dd>
+            <dt>食費</dt><dd>別途</dd>
+            <dt>サービス費</dt><dd>39,600円</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕（希望制） <small>自炊外食可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">特定施設指定あり <small>施設内介護可</small></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120503558" class="tel-link">0120-503-558</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 練馬土支田 -->
+<div class="card rank-b">
+  <div class="card-header">
+    <span class="rank-badge">B</span>
+    <div class="card-title">そんぽの家S 練馬土支田<small>サ高住</small></div>
+  </div>
+  <div class="card-body">
+    <div class="card-row">
+      <div class="card-label">月額合計</div>
+      <div class="card-value"><span class="price-highlight">約21〜23万円</span></div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">住所</div>
+      <div class="card-value">練馬区土支田3丁目</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">最寄り駅</div>
+      <div class="card-value">光が丘駅 バス</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">居室面積</div>
+      <div class="card-value">約25㎡</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">初期費用</div>
+      <div class="card-value">0円</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">費用内訳</div>
+      <div class="card-value">
+        <details>
+          <summary>内訳を表示</summary>
+          <dl class="cost-grid">
+            <dt>家賃</dt><dd>要確認</dd>
+            <dt>管理費</dt><dd>要確認</dd>
+            <dt>食費</dt><dd>要確認</dd>
+            <dt>サービス費</dt><dd>要確認</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">食事</div>
+      <div class="card-value">朝昼夕</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">外出</div>
+      <div class="card-value">自由</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">認知症</div>
+      <div class="card-value">相談可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">要介護移行</div>
+      <div class="card-value">対応可</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">空室</div>
+      <div class="card-value">要確認</div>
+    </div>
+    <div class="card-row">
+      <div class="card-label">電話</div>
+      <div class="card-value"><a href="tel:0120371865" class="tel-link">0120-37-1865</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 周辺環境 ===== -->
+<h2>周辺環境</h2>
+
+<div class="env-card">
+  <div class="env-card-name">そんぽの家S 江古田</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">豊玉南店（約1.5km）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩2分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">マルマンストア江古田</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">江古田の森公園</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">そんぽの家S 平和台</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">光が丘店（約2km）</div></div>
+  <div class="env-row"><div class="env-label">回転寿司</div><div class="env-value">はま寿司練馬春日町 徒歩10分</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩2分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">ライフ平和台</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">城北中央公園</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">そんぽの家S 板橋若木</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">板橋東新町店（約1.5km・車5分）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩3分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">コモディイイダ上板橋</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">前野公園</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">そんぽの家S 上石神井</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">南大泉店（約2km）</div></div>
+  <div class="env-row"><div class="env-label">回転寿司</div><div class="env-value">回し寿司活（石神井公園駅）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩5〜7分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">西友上石神井</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">石神井公園</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">ココファン大泉学園</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">大泉インター店（約1.5km）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩5〜10分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">業務スーパー大泉</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">大泉中央公園</div></div>
+</div>
+
+<div class="env-card">
+  <div class="env-card-name">そんぽの家S ときわ台南</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">板橋東新町店（約400m・徒歩5分!）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩3分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">ライフ前野町</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">緑ケ丘第一公園</div></div>
+</div>
+
+<div class="env-card rank-b-env">
+  <div class="env-card-name">そんぽの家S 大泉北</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">大泉インター店（約1〜1.5km・最寄り）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩5分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">業務スーパー大泉（至近）</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">大泉中央公園</div></div>
+</div>
+
+<div class="env-card rank-b-env">
+  <div class="env-card-name">ココファン石神井台</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">南大泉店（約2km）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩5〜10分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">サミット石神井公園</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">石神井公園</div></div>
+</div>
+
+<div class="env-card rank-b-env">
+  <div class="env-card-name">そんぽの家S 練馬土支田</div>
+  <div class="env-row"><div class="env-label">銚子丸</div><div class="env-value">光が丘店（約2km）</div></div>
+  <div class="env-row"><div class="env-label">回転寿司</div><div class="env-value">はま寿司土支田（徒歩圏）／がってん寿司（徒歩圏）</div></div>
+  <div class="env-row"><div class="env-label">コンビニ</div><div class="env-value">徒歩3分</div></div>
+  <div class="env-row"><div class="env-label">スーパー</div><div class="env-value">ライフ土支田／オーケー土支田</div></div>
+  <div class="env-row"><div class="env-label">散歩</div><div class="env-value">光が丘公園</div></div>
+</div>
+
+<!-- ===== C評価・除外施設 ===== -->
+<h2>参考（C評価・除外施設）</h2>
+
+<table class="c-table">
+  <thead>
+    <tr>
+      <th>施設名</th>
+      <th>除外理由</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="c-badge">C</span> ウエリスオリーブ武蔵野関町</td>
+      <td>スイート30㎡〜は魅力的だが月額26万〜で予算超過</td>
+    </tr>
+    <tr>
+      <td><span class="c-badge">C</span> ココファン練馬関町</td>
+      <td>Aタイプ18〜23㎡で居室が狭い</td>
+    </tr>
+    <tr>
+      <td><span class="c-badge">C</span> リーシェガーデン大泉学園</td>
+      <td>21㎡ &amp; 月額27.3万 &amp; 要介護認定が入居条件</td>
+    </tr>
+    <tr>
+      <td><span class="c-badge">C</span> エクセレント練馬プレミア</td>
+      <td>月額24〜30万で予算超過傾向</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== 推奨アクション ===== -->
+<h2>推奨アクション</h2>
+
+<div class="actions">
+  <ol>
+    <li><strong>空室確認</strong> — まず電話で問い合わせ</li>
+    <li><strong>見学予約</strong> — 2〜3施設に絞る</li>
+    <li><strong>食堂・居室の実地確認</strong></li>
+    <li><strong>契約条件の詳細確認</strong> — 退去条件、要介護移行時の対応</li>
+  </ol>
+</div>
+
+<!-- ===== 情報ソース ===== -->
+<div class="sources">
+  <h3>情報ソース</h3>
+
+  <h4>公式サイト</h4>
+  <ul>
+    <li>ココファン大泉学園: <a href="https://www.cocofump.co.jp/facilities/ooizumigakuen/" target="_blank">cocofump.co.jp</a></li>
+    <li>ウエリスオリーブ武蔵野関町: <a href="https://www.wellith.jp/olive/sekimachi/" target="_blank">wellith.jp</a></li>
+    <li>リーシェガーデン大泉学園: <a href="https://www.ej-welfare.jp/facility/4088/" target="_blank">ej-welfare.jp</a></li>
+    <li>そんぽの家S 江古田: <a href="https://www.sompocare.com/service/home/satsuki/H000355" target="_blank">sompocare.com</a></li>
+    <li>ココファン練馬関町: <a href="https://www.cocofump.co.jp/facilities/nerimasekimachi/" target="_blank">cocofump.co.jp</a></li>
+    <li>そんぽの家S 平和台: <a href="https://www.sompocare.com/service/home/satsuki/H000419" target="_blank">sompocare.com</a></li>
+    <li>そんぽの家S 板橋若木: <a href="https://www.sompocare.com/service/home/satsuki/H000381" target="_blank">sompocare.com</a></li>
+    <li>そんぽの家S ときわ台南: <a href="https://www.sompocare.com/service/home/satsuki/H000383" target="_blank">sompocare.com</a></li>
+    <li>そんぽの家S 練馬土支田: <a href="https://www.sompocare.com/service/home/satsuki/H000305" target="_blank">sompocare.com</a></li>
+    <li>ココファン石神井台: <a href="https://www.cocofump.co.jp/facilities/shakujiidai/" target="_blank">cocofump.co.jp</a></li>
+    <li>エクセレント練馬プレミア: <a href="https://www.excare.co.jp/facility/01/nerima_premier/" target="_blank">excare.co.jp</a></li>
+  </ul>
+
+  <h4>介護施設検索サイト</h4>
+  <ul>
+    <li>LIFULL介護: <a href="https://kaigo.homes.co.jp/" target="_blank">kaigo.homes.co.jp</a></li>
+    <li>みんなの介護: <a href="https://www.minnanokaigo.com/" target="_blank">minnanokaigo.com</a></li>
+    <li>介護のほんね: <a href="https://www.kaigonohonne.com/" target="_blank">kaigonohonne.com</a></li>
+    <li>シニアのあんしん相談室: <a href="https://kaigo.soudan-anshin.com/" target="_blank">soudan-anshin.com</a></li>
+    <li>オアシスナビ: <a href="https://www.oasisnavi.jp/" target="_blank">oasisnavi.jp</a></li>
+    <li>ロイヤル介護: <a href="https://r-guide.jp/" target="_blank">r-guide.jp</a></li>
+    <li>Anjuu: <a href="https://www.anjuu-tokyo.com/area/nerima/" target="_blank">anjuu-tokyo.com</a></li>
+  </ul>
+
+  <p class="footer-date">2026年3月16日作成</p>
+</div>
+
+</body>
+</html>
