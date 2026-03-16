@@ -51,7 +51,7 @@
   .rank-1 { background: linear-gradient(135deg, #d4a017, #f5d060); }
   .rank-2 { background: linear-gradient(135deg, #888, #bbb); }
   .rank-3 { background: linear-gradient(135deg, #b5651d, #d4954a); }
-  .rank-4, .rank-5, .rank-6 { background: linear-gradient(135deg, #2e7d5b, #4da37c); }
+  .rank-4, .rank-5, .rank-6, .rank-7 { background: linear-gradient(135deg, #2e7d5b, #4da37c); }
   .fac-name { font-size: 13pt; font-weight: bold; color: #2e7d5b; }
   .fac-exterior {
     width: 130px; height: 85px; object-fit: cover; border-radius: 4px;
@@ -502,6 +502,68 @@
   </div>
 </div>
 
+<!-- ==================== PAGE 4 ==================== -->
+<div class="page">
+  <div class="facilities-container">
+
+    <!-- ===== 施設7: コーシャハイム向原 ===== -->
+    <div class="facility-row" style="max-height: none;">
+      <div class="fac-photos">
+        <div class="photo-cell"><img src="https://www.satsukimukaihara.jp/wp-content/themes/satsuki/img/img_room_dining.jpg" alt="居室ダイニング"></div>
+        <div class="photo-cell"><img src="https://www.satsukimukaihara.jp/wp-content/themes/satsuki/img/img_room_bedrom.jpg" alt="居室ベッドルーム"></div>
+        <div class="photo-cell"><img src="https://www.satsukimukaihara.jp/wp-content/themes/satsuki/img/mainvisual03.jpg" alt="レストランけやき"></div>
+        <div class="photo-cell"><img src="https://www.satsukimukaihara.jp/wp-content/themes/satsuki/img/img_room_bathroom.jpg" alt="浴室"></div>
+      </div>
+      <div class="fac-info">
+        <div class="rank-line">
+          <span class="rank-badge rank-7">7</span>
+          <span class="fac-name">コーシャハイム向原7号棟</span>
+          <img class="fac-exterior" src="https://www.to-kousya.or.jp/content/000025414.jpg" alt="外観">
+        </div>
+        <div class="fac-catch">小竹向原駅から歩いて7分、医療併設のサービス付き住宅<span style="background:#e74c3c;color:#fff;font-size:7.5pt;padding:0 4px;border-radius:3px;margin-left:4px;">兄推薦</span></div>
+        <div class="fac-specs">
+          <dl>
+            <dt>広さ:</dt><dd>25〜45平米（単身31室/世帯19室、全50戸）</dd>
+            <dt>月額:</dt><dd>約18.6〜20.4万円（予算内・最安クラス）</dd>
+          </dl>
+        </div>
+        <ul class="fac-merits">
+          <li>クリニック・訪問看護・訪問介護が建物内に併設</li>
+          <li>看取り対応・重度認知症の受入実績あり</li>
+          <li>お部屋が広い（最大45㎡）、キッチン付き</li>
+          <li>昼食・夕食あり（1Fレストラン「ななテラス」）</li>
+          <li>池袋まで電車5分、渋谷18分と便利</li>
+        </ul>
+        <div class="fac-note">※朝食の提供なし　※運営: 社会福祉法人こうほうえん</div>
+        <table class="score-table">
+          <tr><th>交通</th><th>飲食買物</th><th>部屋広さ</th><th>環境散歩</th><th>安心</th><th>合計</th></tr>
+          <tr><td>4</td><td>3</td><td>5</td><td>3</td><td>5</td><td class="total">20/25</td></tr>
+        </table>
+        <div class="fac-dining">
+          <div class="fac-dining-title">周辺のお店</div>
+          <div class="dining-grid">
+            <span class="dining-item"><span class="dining-genre">寿司</span> 銚子丸東新町(約1.5〜2km)</span>
+            <span class="dining-item"><span class="dining-genre">うなぎ</span> 鰻の成瀬板橋</span>
+            <span class="dining-item"><span class="m-d">①</span><span class="dining-genre">スーパー</span> いさみ屋小竹向原</span>
+            <span class="dining-item"><span class="m-d">②</span><span class="dining-genre">スーパー</span> オーケー小茂根</span>
+            <span class="dining-item"><span class="dining-genre">コンビニ</span> セブン・ファミマ(徒歩3〜5分)</span>
+            <span class="dining-item"><span class="m-d">③</span><span class="dining-genre">ファミレス</span> ガストときわ台/ジョナサン小竹向原</span>
+            <span class="dining-item"><span class="dining-genre">中華</span> 日高屋小竹向原</span>
+          </div>
+        </div>
+        <div class="fac-transport">
+          <div class="fac-transport-title">周辺の交通</div>
+          <span class="m-t">❶</span>小竹向原駅(副都心線/有楽町線)→池袋5分・渋谷18分　<span class="m-o">A</span>向原公園　<span class="m-o">B</span>城北中央公園(徒歩15〜20分)
+        </div>
+      </div>
+      <div class="fac-map-area">
+        <div class="map-container" id="map7"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   function makeIcon(cssClass, label) {
@@ -534,6 +596,13 @@ document.addEventListener('DOMContentLoaded', function() {
     if (window._leafletMaps) window._leafletMaps.push(map);
     return map;
   }
+
+  // 小竹向原駅: 35.7436, 139.6793
+  // 向原公園: approx 35.7462, 139.6830
+  // 城北中央公園: 35.7566, 139.6730
+  // いさみ屋小竹向原: approx 35.7440, 139.6800
+  // オーケー小茂根: approx 35.7500, 139.6870
+  // ガストときわ台/ジョナサン小竹向原: approx 35.7420, 139.6760
 
   var mapDefs = [
     function() {
@@ -597,6 +666,17 @@ document.addEventListener('DOMContentLoaded', function() {
       L.marker([35.758500, 139.689200], {icon: makeIcon('marker-dining','③')}).addTo(m6);
       L.marker([35.760315, 139.682144], {icon: makeIcon('marker-other','A')}).addTo(m6);
       L.marker([35.756847, 139.680908], {icon: makeIcon('marker-other','B')}).addTo(m6);
+    }
+    ,
+    function() {
+      var m7 = staticMap('map7', [35.745491, 139.684433], 15);
+      L.marker([35.745491, 139.684433], {icon: facilityIcon()}).addTo(m7);
+      L.marker([35.743600, 139.679300], {icon: makeIcon('marker-transport','❶')}).addTo(m7);
+      L.marker([35.744000, 139.680000], {icon: makeIcon('marker-dining','①')}).addTo(m7);
+      L.marker([35.750000, 139.687000], {icon: makeIcon('marker-dining','②')}).addTo(m7);
+      L.marker([35.742000, 139.676000], {icon: makeIcon('marker-dining','③')}).addTo(m7);
+      L.marker([35.746200, 139.683000], {icon: makeIcon('marker-other','A')}).addTo(m7);
+      L.marker([35.756561, 139.673019], {icon: makeIcon('marker-other','B')}).addTo(m7);
     }
   ];
 
